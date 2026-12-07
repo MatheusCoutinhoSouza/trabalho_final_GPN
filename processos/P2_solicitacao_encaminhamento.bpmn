@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_P2" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Trabalho GPN" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_P2" name="P2 - Solicitação de encaminhamento à atenção especializada">
+    <bpmn:participant id="CR" name="Central de Regulação" />
+    <bpmn:participant id="UBS" name="UBS - Unidade Básica de Saúde" processRef="Proc_UBS" />
+    <bpmn:participant id="Pac" name="Paciente" />
+    <bpmn:messageFlow id="MF1" name="Solicitação de encaminhamento" sourceRef="D" targetRef="CR" />
+    <bpmn:messageFlow id="MF2" name="Protocolo do encaminhamento" sourceRef="E" targetRef="Pac" />
+    <bpmn:messageFlow id="MF3" name="Parecer da regulação (autorização, pendência ou negativa)" sourceRef="CR" targetRef="M" />
+    <bpmn:messageFlow id="MF4" name="Solicitação complementada" sourceRef="G" targetRef="CR" />
+    <bpmn:messageFlow id="MF5" name="Negativa e orientação" sourceRef="EH" targetRef="Pac" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_UBS" name="UBS - Unidade Básica de Saúde" isExecutable="false">
+    <bpmn:laneSet id="LS_UBS">
+      <bpmn:lane id="L_Med" name="Médico da UBS">
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>F</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_Mar" name="Setor de marcação da UBS">
+        <bpmn:flowNodeRef>G1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>D</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>M</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EH</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S" name="Necessidade de encaminhamento identificada (fim de P1)">
+      <bpmn:outgoing>F_S_A</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="A" name="Preencher solicitação de encaminhamento (A)">
+      <bpmn:incoming>F_S_A</bpmn:incoming>
+      <bpmn:outgoing>F_A_G1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G1" name="">
+      <bpmn:incoming>F_A_G1</bpmn:incoming>
+      <bpmn:incoming>F_C_G1</bpmn:incoming>
+      <bpmn:outgoing>F_G1_B</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B" name="Verificar requisitos do protocolo (B)">
+      <bpmn:incoming>F_G1_B</bpmn:incoming>
+      <bpmn:outgoing>F_B_G2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G2" name="Solicitação completa?">
+      <bpmn:incoming>F_B_G2</bpmn:incoming>
+      <bpmn:outgoing>F_G2_C</bpmn:outgoing>
+      <bpmn:outgoing>F_G2_D</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="C" name="Corrigir solicitação (C)">
+      <bpmn:incoming>F_G2_C</bpmn:incoming>
+      <bpmn:outgoing>F_C_G1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="D" name="Enviar solicitação à Central de Regulação (D)">
+      <bpmn:incoming>F_G2_D</bpmn:incoming>
+      <bpmn:outgoing>F_D_E</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="E" name="Enviar protocolo ao paciente (E)">
+      <bpmn:incoming>F_D_E</bpmn:incoming>
+      <bpmn:outgoing>F_E_G3</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="G3" name="">
+      <bpmn:incoming>F_E_G3</bpmn:incoming>
+      <bpmn:incoming>F_G_G3</bpmn:incoming>
+      <bpmn:outgoing>F_G3_M</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="M" name="Parecer recebido">
+      <bpmn:incoming>F_G3_M</bpmn:incoming>
+      <bpmn:outgoing>F_M_G4</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="M_ed" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="G4" name="Tipo de parecer">
+      <bpmn:incoming>F_M_G4</bpmn:incoming>
+      <bpmn:outgoing>F_G4_EA</bpmn:outgoing>
+      <bpmn:outgoing>F_G4_F</bpmn:outgoing>
+      <bpmn:outgoing>F_G4_H</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EA" name="Encaminhamento autorizado">
+      <bpmn:incoming>F_G4_EA</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="F" name="Complementar informações clínicas (F)">
+      <bpmn:incoming>F_G4_F</bpmn:incoming>
+      <bpmn:outgoing>F_F_G</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="G" name="Reenviar solicitação complementada (G)">
+      <bpmn:incoming>F_F_G</bpmn:incoming>
+      <bpmn:outgoing>F_G_G3</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="H" name="Registrar negativa e orientar paciente (H)">
+      <bpmn:incoming>F_G4_H</bpmn:incoming>
+      <bpmn:outgoing>F_H_EH</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EH" name="Negativa comunicada ao paciente">
+      <bpmn:incoming>F_H_EH</bpmn:incoming>
+      <bpmn:messageEventDefinition id="EH_ed" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_S_A" sourceRef="S" targetRef="A" />
+    <bpmn:sequenceFlow id="F_A_G1" sourceRef="A" targetRef="G1" />
+    <bpmn:sequenceFlow id="F_G1_B" sourceRef="G1" targetRef="B" />
+    <bpmn:sequenceFlow id="F_B_G2" sourceRef="B" targetRef="G2" />
+    <bpmn:sequenceFlow id="F_G2_C" name="não" sourceRef="G2" targetRef="C" />
+    <bpmn:sequenceFlow id="F_C_G1" sourceRef="C" targetRef="G1" />
+    <bpmn:sequenceFlow id="F_G2_D" name="sim" sourceRef="G2" targetRef="D" />
+    <bpmn:sequenceFlow id="F_D_E" sourceRef="D" targetRef="E" />
+    <bpmn:sequenceFlow id="F_E_G3" sourceRef="E" targetRef="G3" />
+    <bpmn:sequenceFlow id="F_G3_M" sourceRef="G3" targetRef="M" />
+    <bpmn:sequenceFlow id="F_M_G4" sourceRef="M" targetRef="G4" />
+    <bpmn:sequenceFlow id="F_G4_EA" name="autorização" sourceRef="G4" targetRef="EA" />
+    <bpmn:sequenceFlow id="F_G4_F" name="pendência" sourceRef="G4" targetRef="F" />
+    <bpmn:sequenceFlow id="F_G4_H" name="negativa" sourceRef="G4" targetRef="H" />
+    <bpmn:sequenceFlow id="F_F_G" sourceRef="F" targetRef="G" />
+    <bpmn:sequenceFlow id="F_H_EH" sourceRef="H" targetRef="EH" />
+    <bpmn:sequenceFlow id="F_G_G3" sourceRef="G" targetRef="G3" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_P2">
+    <bpmndi:BPMNPlane id="Plane_P2" bpmnElement="Collab_P2">
+      <bpmndi:BPMNShape id="CR_di" bpmnElement="CR" isHorizontal="true">
+        <dc:Bounds x="150" y="40" width="2169.5" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UBS_di" bpmnElement="UBS" isHorizontal="true">
+        <dc:Bounds x="150" y="160" width="2169.5" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_Med_di" bpmnElement="L_Med" isHorizontal="true">
+        <dc:Bounds x="180" y="160" width="2139.5" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_Mar_di" bpmnElement="L_Mar" isHorizontal="true">
+        <dc:Bounds x="180" y="460" width="2139.5" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pac_di" bpmnElement="Pac" isHorizontal="true">
+        <dc:Bounds x="150" y="780" width="2169.5" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_di" bpmnElement="S">
+        <dc:Bounds x="232" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="195" y="332" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_di" bpmnElement="A">
+        <dc:Bounds x="353" y="270" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_di" bpmnElement="G1" isMarkerVisible="true">
+        <dc:Bounds x="555" y="575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_di" bpmnElement="B">
+        <dc:Bounds x="683" y="560" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G2_di" bpmnElement="G2" isMarkerVisible="true">
+        <dc:Bounds x="885" y="575" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="855" y="629" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_di" bpmnElement="C">
+        <dc:Bounds x="848" y="270" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D_di" bpmnElement="D">
+        <dc:Bounds x="1013" y="560" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_di" bpmnElement="E">
+        <dc:Bounds x="1178" y="560" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G3_di" bpmnElement="G3" isMarkerVisible="true">
+        <dc:Bounds x="1380" y="575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="M_di" bpmnElement="M">
+        <dc:Bounds x="1552" y="582" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1515" y="622" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G4_di" bpmnElement="G4" isMarkerVisible="true">
+        <dc:Bounds x="1710" y="575" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1763" y="545" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EA_di" bpmnElement="EA">
+        <dc:Bounds x="1915" y="582" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1878" y="622" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="F_di" bpmnElement="F">
+        <dc:Bounds x="1838" y="270" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_di" bpmnElement="G">
+        <dc:Bounds x="2003" y="270" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_di" bpmnElement="H">
+        <dc:Bounds x="1838" y="655" width="124" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EH_di" bpmnElement="EH">
+        <dc:Bounds x="2047" y="677" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2010" y="717" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_S_A_di" bpmnElement="F_S_A">
+        <di:waypoint x="268" y="310" />
+        <di:waypoint x="353" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_A_G1_di" bpmnElement="F_A_G1">
+        <di:waypoint x="477" y="310" />
+        <di:waypoint x="530" y="310" />
+        <di:waypoint x="530" y="600" />
+        <di:waypoint x="555" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G1_B_di" bpmnElement="F_G1_B">
+        <di:waypoint x="605" y="600" />
+        <di:waypoint x="683" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_B_G2_di" bpmnElement="F_B_G2">
+        <di:waypoint x="807" y="600" />
+        <di:waypoint x="885" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G2_C_di" bpmnElement="F_G2_C">
+        <di:waypoint x="910" y="575" />
+        <di:waypoint x="910" y="350" />
+        <bpmndi:BPMNLabel><dc:Bounds x="916" y="456" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_C_G1_di" bpmnElement="F_C_G1">
+        <di:waypoint x="848" y="310" />
+        <di:waypoint x="580" y="310" />
+        <di:waypoint x="580" y="575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G2_D_di" bpmnElement="F_G2_D">
+        <di:waypoint x="935" y="600" />
+        <di:waypoint x="1013" y="600" />
+        <bpmndi:BPMNLabel><dc:Bounds x="949" y="582" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_D_E_di" bpmnElement="F_D_E">
+        <di:waypoint x="1137" y="600" />
+        <di:waypoint x="1178" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_E_G3_di" bpmnElement="F_E_G3">
+        <di:waypoint x="1302" y="600" />
+        <di:waypoint x="1380" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G3_M_di" bpmnElement="F_G3_M">
+        <di:waypoint x="1430" y="600" />
+        <di:waypoint x="1552" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_M_G4_di" bpmnElement="F_M_G4">
+        <di:waypoint x="1588" y="600" />
+        <di:waypoint x="1710" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G4_EA_di" bpmnElement="F_G4_EA">
+        <di:waypoint x="1760" y="600" />
+        <di:waypoint x="1915" y="600" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1812" y="582" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G4_F_di" bpmnElement="F_G4_F">
+        <di:waypoint x="1735" y="575" />
+        <di:waypoint x="1735" y="310" />
+        <di:waypoint x="1838" y="310" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1741" y="436" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G4_H_di" bpmnElement="F_G4_H">
+        <di:waypoint x="1735" y="625" />
+        <di:waypoint x="1735" y="695" />
+        <di:waypoint x="1838" y="695" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1741" y="653" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_F_G_di" bpmnElement="F_F_G">
+        <di:waypoint x="1962" y="310" />
+        <di:waypoint x="2003" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_H_EH_di" bpmnElement="F_H_EH">
+        <di:waypoint x="1962" y="695" />
+        <di:waypoint x="2047" y="695" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_G_G3_di" bpmnElement="F_G_G3">
+        <di:waypoint x="2065" y="270" />
+        <di:waypoint x="2065" y="235" />
+        <di:waypoint x="1405" y="235" />
+        <di:waypoint x="1405" y="575" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF1_di" bpmnElement="MF1">
+        <di:waypoint x="1075" y="560" />
+        <di:waypoint x="1075" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1080" y="325" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF2_di" bpmnElement="MF2">
+        <di:waypoint x="1240" y="640" />
+        <di:waypoint x="1240" y="780" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1245" y="700" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF3_di" bpmnElement="MF3">
+        <di:waypoint x="1570" y="110" />
+        <di:waypoint x="1570" y="582" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1575" y="336" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF4_di" bpmnElement="MF4">
+        <di:waypoint x="2127" y="310" />
+        <di:waypoint x="2197" y="310" />
+        <di:waypoint x="2197" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2202" y="200" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF5_di" bpmnElement="MF5">
+        <di:waypoint x="2083" y="695" />
+        <di:waypoint x="2164" y="695" />
+        <di:waypoint x="2164" y="780" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2169" y="728" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
