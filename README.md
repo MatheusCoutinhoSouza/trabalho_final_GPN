@@ -17,8 +17,8 @@ Professor: Mateus Barcellos Costa.
 | Pasta / arquivo | Conteúdo |
 |---|---|
 | `relatorio.pdf` | Relatório completo do trabalho |
-| `processos/` | Modelos BPMN 2.0 editáveis (`.bpmn`) e exportações em PNG |
-| `prototipos/` | Protótipos de baixa fidelidade das telas (T01 a T13) e o mapa de navegação (T00) |
+| `processos/` | Modelos em BPMN e .PNG |
+| `prototipos/` | Protótipos das telas (T01 a T13) e o mapa de navegação (T00) |
 | `apresentacao/` | Slides da apresentação (PDF e formato editável) |
 
 ### Processos modelados
